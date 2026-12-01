@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rueda de la Empleabilidad — Ruta de Carrera</title>
+  <meta name="description" content="Evalúa de 1 a 10 ocho dimensiones de tu empleabilidad y descarga tu rueda. Gratis y sin cuenta.">
+  <style>
+    :root { --navy: #0f2a43; --teal: #176b6b; --sand: #f7f3ea; --ink: #1d2a36; --muted: #55636f; --linea: #e3dccd; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: var(--sand); color: var(--ink); line-height: 1.5; min-height: 100vh; }
+    :focus-visible { outline: 3px solid #f2a93b; outline-offset: 2px; }
+    header { background: var(--navy); padding: 14px 24px; }
+    .logo { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: #fff; font-weight: 800; letter-spacing: .02em; text-decoration: none; text-transform: uppercase; }
+    .logo svg { width: 30px; height: 30px; flex-shrink: 0; }
+    main { max-width: 1060px; margin: 0 auto; padding: 28px 24px 40px; }
+    h1 { font-size: 30px; line-height: 1.2; color: var(--navy); }
+    .intro { margin-top: 8px; max-width: 640px; color: var(--muted); }
+    .layout { display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: 28px; margin-top: 24px; align-items: start; }
+    .rueda-col { position: sticky; top: 16px; }
+    canvas { display: block; width: 440px; height: 440px; margin: 0 auto; border-radius: 16px; background: #fff; border: 1px solid var(--linea); }
+    .resumen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+    .dato, .tarjeta, .brecha { background: #fff; border: 1px solid var(--linea); border-radius: 12px; }
+    .dato { padding: 10px 6px; text-align: center; }
+    .dato dt { font-size: 12px; color: var(--muted); }
+    .dato dd { font-size: 15px; font-weight: 700; color: var(--navy); overflow-wrap: break-word; }
+    .controles { display: flex; flex-direction: column; gap: 12px; }
+    .tarjeta { padding: 14px 16px; }
+    .tarjeta label { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--navy); }
+    .punto { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+    .pregunta { margin-top: 4px; font-size: 15px; }
+    .detalle { font-size: 13px; color: var(--muted); }
+    .fila { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+    .fila input { flex: 1; min-width: 0; height: 32px; cursor: pointer; }
+    .fila output { min-width: 26px; text-align: right; font-size: 18px; font-weight: 700; }
+    .brecha { margin-top: 24px; padding: 22px 24px; border-left: 6px solid #f2a93b; }
+    .brecha h2 { font-size: 15px; font-weight: 600; color: var(--muted); }
+    .brecha .titulo { margin-top: 2px; font-size: 20px; font-weight: 800; color: var(--navy); }
+    .brecha .texto { margin-top: 4px; font-size: 17px; }
+    .botones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+    .boton { flex: 1 1 200px; min-height: 48px; display: flex; align-items: center; justify-content: center; padding: 10px 16px; border: 1px solid var(--navy); border-radius: 10px; background: #fff; color: var(--navy); font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+    .boton:hover { background: #f1ece0; }
+    .principal { background: var(--teal); border-color: var(--teal); color: #fff; }
+    .principal:hover { background: #0f5353; }
+    .nota { margin-top: 12px; font-size: 13px; color: var(--muted); }
+    #aviso:empty { display: none; }
+    #aviso { margin-top: 12px; font-weight: 600; color: #9c2b20; }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+      .rueda-col { position: static; }
+    }
+    @media (max-width: 620px) {
+      main { padding: 20px 16px 32px; }
+      h1 { font-size: 25px; }
+      canvas { width: 300px; height: 300px; }
+      .brecha { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="/" aria-label="Ruta de Carrera, inicio">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#173a5a" stroke="#f2a93b" stroke-width="3"/><path d="M32 10l9 22-9 22-9-22z" fill="#f2a93b"/></svg>
+    Ruta de Carrera
+  </a>
+</header>
+
+<main>
+  <h1>Rueda de la Empleabilidad</h1>
+  <p class="intro">Responde cada pregunta de 1 a 10, donde 1 es «muy lejos» y 10 es «tal como quiero estar». Tu rueda cambia al instante.</p>
+
+  <div class="layout">
+    <div class="rueda-col">
+      <canvas id="rueda" width="880" height="880" role="img" aria-label="Rueda de la Empleabilidad"></canvas>
+      <dl class="resumen">
+        <div class="dato"><dt>Promedio</dt><dd id="promedio">—</dd></div>
+        <div class="dato"><dt>Más alta</dt><dd id="mas-alta">—</dd></div>
+        <div class="dato"><dt>Más baja</dt><dd id="mas-baja">—</dd></div>
+      </dl>
+    </div>
+    <div class="controles" id="controles"></div>
+  </div>
+
+  <section class="brecha" aria-labelledby="brecha-h">
+    <h2 id="brecha-h">Por dónde empezar</h2>
+    <p class="titulo" id="brecha-titulo"></p>
+    <p class="texto" id="brecha-texto"></p>
+    <div class="botones">
+      <a class="boton principal" href="/">Conversa con la Red</a>
+      <button class="boton" id="btn-png" type="button">Descargar imagen</button>
+      <button class="boton" id="btn-pdf" type="button">Imprimir o descargar PDF</button>
+    </div>
+    <p id="aviso" role="status" aria-live="polite"></p>
+    <p class="nota">Tus respuestas no salen de este navegador: no se guardan ni se envían.</p>
+  </section>
+</main>
+
+<script type="module">
+import { nombreArchivo, normalizarPuntaje } from '/ruedadelavida/calculos.js';
+import {
+  DIMENSIONES,
+  NOMBRE_HERRAMIENTA,
+  PUNTAJES_INICIALES,
+  mensajeResultado,
+  resumen,
+  textoAlternativo,
+} from '/ruedadelaempleabilidad/dimensiones.js';
+
+const N = DIMENSIONES.length;
+const puntajes = [...PUNTAJES_INICIALES];
+const $ = (id) => document.getElementById(id);
+const canvas = $('rueda');
+const ctx = canvas.getContext('2d');
+
+function crear(etiqueta, atributos = {}, texto = '') {
+  const el = document.createElement(etiqueta);
+  for (const [k, v] of Object.entries(atributos)) el.setAttribute(k, v);
+  el.textContent = texto;
+  return el;
+}
+
+function dibujar() {
+  const W = canvas.width;
+  const C = W / 2;
+  const R = W * 0.27;
+  const radioEtiqueta = W * 0.395;
+  const letra = Math.round(W * 0.035);
+  const porcion = (2 * Math.PI) / N;
+  const inicio = -Math.PI / 2;
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, W);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  for (let anillo = 10; anillo >= 1; anillo--) {
+    for (let i = 0; i < N; i++) {
+      const a = inicio + i * porcion;
+      ctx.beginPath();
+      ctx.moveTo(C, C);
+      ctx.arc(C, C, (R / 10) * anillo, a, a + porcion);
+      ctx.closePath();
+      ctx.fillStyle = anillo <= puntajes[i] ? DIMENSIONES[i].color : '#f0f0ee';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+  }
+
+  DIMENSIONES.forEach((d, i) => {
+    const medio = inicio + (i + 0.5) * porcion;
+    const x = C + radioEtiqueta * Math.cos(medio);
+    const y = C + radioEtiqueta * Math.sin(medio);
+    const palabras = d.nombre.split(' ');
+    const lineas = palabras.length > 2
+      ? [palabras.slice(0, 2).join(' '), palabras.slice(2).join(' ')]
+      : [d.nombre];
+    lineas.push(String(puntajes[i]));
+    const alto = letra * 1.15;
+    lineas.forEach((linea, j) => {
+      const esPuntaje = j === lineas.length - 1;
+      ctx.fillStyle = esPuntaje ? d.color : '#1d2a36';
+      ctx.font = `${esPuntaje ? 700 : 600} ${letra}px system-ui, -apple-system, Arial, sans-serif`;
+      ctx.fillText(linea, x, y + (j - (lineas.length - 1) / 2) * alto);
+    });
+  });
+}
+
+function actualizar() {
+  const r = resumen(puntajes);
+  const m = mensajeResultado(puntajes);
+  $('promedio').textContent = r.promedio;
+  $('mas-alta').textContent = r.nombreMasAlta;
+  $('mas-baja').textContent = r.nombreMasBaja;
+  $('brecha-titulo').textContent = m.titulo;
+  $('brecha-texto').textContent = m.texto;
+  canvas.setAttribute('aria-label', textoAlternativo(puntajes));
+  dibujar();
+}
+
+function construirControles() {
+  DIMENSIONES.forEach((d, i) => {
+    const tarjeta = crear('div', { class: 'tarjeta' });
+    const etiqueta = crear('label', { for: `p-${i}` });
+    const punto = crear('span', { class: 'punto', 'aria-hidden': 'true' });
+    punto.style.background = d.color;
+    etiqueta.append(punto, d.nombre);
+    const pregunta = crear('p', { class: 'pregunta', id: `q-${i}` }, d.pregunta);
+    const detalle = crear('p', { class: 'detalle' }, d.detalle);
+    const fila = crear('div', { class: 'fila' });
+    const control = crear('input', {
+      type: 'range', id: `p-${i}`, min: '1', max: '10', step: '1', value: String(puntajes[i]),
+      autocomplete: 'off', 'aria-describedby': `q-${i}`, 'aria-valuetext': `${puntajes[i]} de 10`,
+    });
+    control.style.accentColor = d.color;
+    const valor = crear('output', { for: `p-${i}`, 'aria-live': 'off' }, String(puntajes[i]));
+    valor.style.color = d.color;
+    control.addEventListener('input', () => {
+      puntajes[i] = normalizarPuntaje(control.value);
+      control.setAttribute('aria-valuetext', `${puntajes[i]} de 10`);
+      valor.textContent = String(puntajes[i]);
+      actualizar();
+    });
+    fila.append(control, valor);
+    tarjeta.append(etiqueta, pregunta, detalle, fila);
+    $('controles').append(tarjeta);
+  });
+}
+
+function descargarPNG() {
+  const enlace = document.createElement('a');
+  enlace.download = nombreArchivo(new Date(), 'png', NOMBRE_HERRAMIENTA);
+  enlace.href = canvas.toDataURL('image/png');
+  enlace.click();
+}
+
+function imprimirPDF() {
+  const hoy = new Date();
+  const fecha = hoy.toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' });
+  const titulo = nombreArchivo(hoy, 'pdf', NOMBRE_HERRAMIENTA).replace('.pdf', '');
+  const filas = DIMENSIONES.map((d, i) =>
+    `<tr><td>${d.nombre}</td><td class="n" style="color:${d.color}">${puntajes[i]}/10</td></tr>`).join('');
+  const html = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>${titulo}</title><style>
+    @page{margin:1.5cm}@media print{.no{display:none}}
+    body{font-family:Arial,sans-serif;max-width:640px;margin:0 auto;padding:24px;color:#1d2a36}
+    .m{font-size:13px;font-weight:700;letter-spacing:.04em;color:#176b6b}
+    h1{font-size:22px;margin:2px 0;color:#0f2a43}.f{font-size:13px;color:#55636f}
+    img{display:block;width:380px;max-width:100%;margin:12px auto}
+    .p{text-align:center;font-weight:700;font-size:17px;margin:0 0 14px}
+    table{width:100%;border-collapse:collapse}td{padding:7px 8px;border-bottom:1px solid #e3dccd;font-size:14px}
+    .n{text-align:right;font-weight:700}
+    button{display:block;margin:22px auto 0;padding:12px 28px;font-size:15px}
+    </style></head><body onload="setTimeout(function(){window.print()},400)">
+    <div class="m">RUTA DE CARRERA</div><h1>${NOMBRE_HERRAMIENTA}</h1><p class="f">${fecha}</p>
+    <img alt="${textoAlternativo(puntajes)}" src="${canvas.toDataURL('image/png')}">
+    <p class="p">Promedio general: ${resumen(puntajes).promedio} / 10</p>
+    <table><tbody>${filas}</tbody></table>
+    <button class="no" onclick="window.print()">Imprimir / Guardar como PDF</button></body></html>`;
+  const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+  const ventana = window.open(url, '_blank');
+  $('aviso').textContent = ventana
+    ? ''
+    : 'Tu navegador bloqueó la ventana del PDF. Permite las ventanas emergentes para este sitio e inténtalo de nuevo.';
+  setTimeout(() => URL.revokeObjectURL(url), 15000);
+}
+
+$('btn-png').addEventListener('click', descargarPNG);
+$('btn-pdf').addEventListener('click', imprimirPDF);
+construirControles();
+actualizar();
+</script>
+</body>
+</html>
