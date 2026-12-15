@@ -1,4 +1,5 @@
-import { HERRAMIENTAS } from '../lib/herramientas';
+import { herramientasVisibles } from '../lib/herramientas';
+import { asistenteHabilitado } from '../lib/asistente/habilitado';
 
 /**
  * Menú principal del sitio. «Herramientas» es un desplegable sin JavaScript
@@ -25,7 +26,7 @@ export function SiteNav() {
           <details>
             <summary style={{ cursor: 'pointer' }}>Herramientas</summary>
             <ul style={{ listStyle: 'none', padding: '8px 0 0', margin: 0 }}>
-              {HERRAMIENTAS.map((h) => (
+              {herramientasVisibles(asistenteHabilitado()).map((h) => (
                 <li key={h.href} style={{ padding: '4px 0' }}>
                   <a href={h.href}>{h.nombre}</a>
                   {h.soloMiembros ? <small style={{ marginLeft: 8, color: '#666' }}>Solo miembros</small> : null}
