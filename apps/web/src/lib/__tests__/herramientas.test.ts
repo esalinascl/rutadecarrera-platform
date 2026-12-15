@@ -22,6 +22,16 @@ describe('HERRAMIENTAS', () => {
     expect(rueda?.soloMiembros).toBe(false);
   });
 
+  it('la Rueda de la Empleabilidad es pública y se sumó después de las que ya estaban (RF-11)', () => {
+    const nombres = HERRAMIENTAS.map((h) => h.nombre);
+    expect(nombres.slice(0, 3)).toEqual(['Test DISC', 'Rueda de la Vida', 'Rueda de la Empleabilidad']);
+    const rueda = HERRAMIENTAS.find((h) => h.nombre === 'Rueda de la Empleabilidad');
+    expect(rueda?.href).toBe('/ruedadelaempleabilidad');
+    expect(rueda?.externa).toBe(false);
+    expect(rueda?.soloMiembros).toBe(false);
+    expect(rueda?.descripcion).not.toBe('');
+  });
+
   it('las herramientas solo para miembros viven bajo /red', () => {
     for (const h of HERRAMIENTAS.filter((x) => x.soloMiembros)) {
       expect(h.href.startsWith('/red/')).toBe(true);

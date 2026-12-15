@@ -37,4 +37,11 @@ export const HERRAMIENTAS: readonly Herramienta[] = [
     externa: false,
     soloMiembros: false,
   },
+  {
+    nombre: 'Rueda de la Empleabilidad',
+    href: '/ruedadelaempleabilidad',
+    descripcion: 'Evalúa de 1 a 10 ocho dimensiones de tu empleabilidad y descarga tu rueda.',
+    externa: false,
+    soloMiembros: false,
+  },
 ];

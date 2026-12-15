@@ -1,5 +1,5 @@
-// Lógica de cálculo de la Rueda de la Vida, sin DOM ni canvas.
-// La cargan la página (index.html) y las pruebas (src/lib/__tests__/rueda-calculos.test.ts):
+// Lógica de cálculo de las ruedas (Vida y Empleabilidad), sin DOM ni canvas.
+// La cargan las páginas (index.html) y las pruebas (src/lib/__tests__/rueda-calculos.test.ts):
 // una sola copia, para que lo que se prueba sea lo que se publica.
 
 export const PUNTAJE_MIN = 1;
@@ -53,14 +53,15 @@ export function etiquetaCorta(nombre) {
 }
 
 /**
- * Nombre de archivo de descarga: «AAAAMMDD Rueda de la vida.ext».
+ * Nombre de archivo de descarga: «AAAAMMDD <herramienta>.ext».
  * @param {Date} fecha
  * @param {string} extension
+ * @param {string} [herramienta]
  * @returns {string}
  */
-export function nombreArchivo(fecha, extension) {
+export function nombreArchivo(fecha, extension, herramienta = 'Rueda de la vida') {
   const yyyy = fecha.getFullYear();
   const mm = String(fecha.getMonth() + 1).padStart(2, '0');
   const dd = String(fecha.getDate()).padStart(2, '0');
-  return `${yyyy}${mm}${dd} Rueda de la vida.${extension}`;
+  return `${yyyy}${mm}${dd} ${herramienta}.${extension}`;
 }
