@@ -9,11 +9,11 @@
 #
 # Verifica los 3 dominios de producción conectados al ecosistema
 # rutadecarrera.com (confirmados con `vercel project ls` el 2026-09-29):
-#   - app.rutadecarrera.com   → proyecto "rutadecarrera" (apps/web, /api/chat)
+#   - www.rutadecarrera.com   → proyecto "rutadecarrera" (apps/web, /api/chat)
 #   - disc.rutadecarrera.com  → proyecto "disc-rutadecarrera" (Test DISC)
-#   - www.rutadecarrera.com   → landing (hoy placeholder "Muy pronto")
+#   - app.rutadecarrera.com   → redirige a www (migración M4); ya no se vigila aquí
 #
-# Además, el trabajo `salud-base-de-datos` llama a app.rutadecarrera.com/api/health
+# Además, el trabajo `salud-base-de-datos` llama a www.rutadecarrera.com/api/health
 # (consulta mínima a Supabase): avisa si la base cae y mantiene actividad para que el
 # plan gratuito no la pause por inactividad (2026-11-02, SPEC — health-db).
 #
@@ -45,8 +45,8 @@ jobs:
         include:
           - nombre: 'landing-www'
             url: 'https://www.rutadecarrera.com'
-          - nombre: 'app-asistente'
-            url: 'https://app.rutadecarrera.com'
+          - nombre: 'app-ruedadelavida'
+            url: 'https://www.rutadecarrera.com/ruedadelavida'
           - nombre: 'test-disc'
             url: 'https://disc.rutadecarrera.com'
     steps:
@@ -83,10 +83,10 @@ jobs:
       # /api/chat responde 400 con body vacío (validación de entrada) — eso
       # es correcto y esperado. Lo que NO debe pasar es 404 (endpoint
       # desaparecido, ej. por un deploy al Root Directory equivocado) o 5xx.
-      - name: 'Verificar que /api/chat existe en app.rutadecarrera.com'
+      - name: 'Verificar que /api/chat existe en www.rutadecarrera.com'
         run: |
           CODIGO=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 \
-            -X POST "https://app.rutadecarrera.com/api/chat" \
+            -X POST "https://www.rutadecarrera.com/api/chat" \
             -H "Content-Type: application/json" -d '{}')
           if [ "$CODIGO" = "404" ] || [ "$CODIGO" -ge 500 ]; then
             echo "❌ /api/chat respondió $CODIGO (esperado: 400 por body vacío)"
@@ -111,7 +111,7 @@ jobs:
       - name: 'Verificar que la base de datos responde (/api/health)'
         run: |
           RESPUESTA=$(curl -sS --max-time 20 --retry 2 --retry-delay 10 \
-            -w '\n%{http_code}' "https://app.rutadecarrera.com/api/health") || true
+            -w '\n%{http_code}' "https://www.rutadecarrera.com/api/health") || true
           CODIGO=$(printf '%s' "$RESPUESTA" | tail -n 1)
           CUERPO=$(printf '%s' "$RESPUESTA" | sed '$d')
           if [ "$CODIGO" != "200" ] || ! printf '%s' "$CUERPO" | grep -q '"estado":"ok"'; then

@@ -31,8 +31,14 @@ describe('monitoring.yml — sonda de salud de la base (RF-10)', () => {
     expect(trabajoDeSalud()).not.toBe('');
   });
 
-  it('llama a https://app.rutadecarrera.com/api/health', () => {
-    expect(trabajoDeSalud()).toContain('https://app.rutadecarrera.com/api/health');
+  it('llama a https://www.rutadecarrera.com/api/health', () => {
+    expect(trabajoDeSalud()).toContain('https://www.rutadecarrera.com/api/health');
+  });
+
+  it('ninguna sonda llama a app.rutadecarrera.com (redirige a www desde M4; curl sin -L lo vería en rojo)', () => {
+    // Solo cuenta líneas que no son comentario.
+    const lineasActivas = workflow.split('\n').filter((l) => !/^\s*#/.test(l));
+    expect(lineasActivas.join('\n')).not.toContain('app.rutadecarrera.com');
   });
 
   it('reintenta ante errores 5xx antes de dar la alarma', () => {
