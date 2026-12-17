@@ -45,3 +45,21 @@ export const HERRAMIENTAS: readonly Herramienta[] = [
     soloMiembros: false,
   },
 ];
+
+/**
+ * Asistente de Empleabilidad (plan 2026-12-15, decisión 1). Va AL FINAL del
+ * menú y solo aparece con el interruptor encendido (`ASISTENTE_HABILITADO=si`):
+ * hasta que estén los consentimientos revisados por el abogado, no se muestra.
+ */
+export const HERRAMIENTA_ASISTENTE: Herramienta = {
+  nombre: 'Asistente de Empleabilidad',
+  href: '/red/herramientas/asistente',
+  descripcion: 'Apoyo con IA para trabajar el CV y la búsqueda de tus clientes (solo datos anonimizados).',
+  externa: false,
+  soloMiembros: true,
+};
+
+/** Menú visible: las herramientas fijas y, si está encendido, el asistente al final. */
+export function herramientasVisibles(asistenteHabilitado: boolean): readonly Herramienta[] {
+  return asistenteHabilitado ? [...HERRAMIENTAS, HERRAMIENTA_ASISTENTE] : HERRAMIENTAS;
+}

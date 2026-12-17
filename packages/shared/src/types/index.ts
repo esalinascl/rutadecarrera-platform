@@ -62,6 +62,18 @@ export interface CodigoDisc {
 }
 
 /**
+ * Instrucciones privadas del Asistente de Empleabilidad (migración 005).
+ * El texto NO vive en este repositorio (es público): lo publica el repo
+ * privado del asistente con su script, y solo lo lee el servidor.
+ */
+export interface InstruccionAsistente {
+  clave: 'sin_documentos' | 'con_documentos';
+  contenido: string;
+  sha256: string;
+  actualizado_en: IsoDateString;
+}
+
+/**
  * Contexto inicial proporcionado por el usuario
  * Se utiliza para personalizar las respuestas de Gemini
  */

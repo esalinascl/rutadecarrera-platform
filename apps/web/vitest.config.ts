@@ -19,6 +19,8 @@ export default defineConfig({
         // Presentación pura de la pantalla de ingreso (la lógica está probada en lib/auth y api/auth).
         'src/app/auth/login/page.tsx',
         'src/app/auth/login/formulario-login.tsx',
+        // Presentación pura del chat del asistente (la lógica está probada en lib/asistente).
+        'src/app/red/herramientas/asistente/chat-asistente.tsx',
       ],
       // Mínimo exigido por CLAUDE.md (mandato 3).
       thresholds: {

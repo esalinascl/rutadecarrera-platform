@@ -1,4 +1,5 @@
-import { HERRAMIENTAS } from '../../lib/herramientas';
+import { herramientasVisibles } from '../../lib/herramientas';
+import { asistenteHabilitado } from '../../lib/asistente/habilitado';
 import { exigirMiembro } from '../../lib/red/exigir-miembro';
 
 // Depende de la sesión del usuario: nunca se genera al compilar.
@@ -17,7 +18,7 @@ export default async function PaginaRed() {
 
       <h2>Tus herramientas</h2>
       <ul style={{ listStyle: 'none', padding: 0 }}>
-        {HERRAMIENTAS.map((h) => (
+        {herramientasVisibles(asistenteHabilitado()).map((h) => (
           <li key={h.href} style={{ padding: '12px 0', borderBottom: '1px solid #eee' }}>
             <a href={h.href}>
               <strong>{h.nombre}</strong>
