@@ -34,7 +34,7 @@ export interface ListaAlta {
 }
 
 /** Patrón mínimo (el mismo criterio que el login): la validación real la hace Supabase. */
-const PATRON_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const PATRON_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * Lee la lista de alta (CSV con coma o punto y coma). Encabezado obligatorio:

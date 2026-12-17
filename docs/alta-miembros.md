@@ -3,7 +3,33 @@
 SPEC «Web de la Red y área de miembros» v1.0 (R6). El registro en `/auth/login`
 está **cerrado**: solo entran las cuentas que se dan de alta con este script.
 
-## Lista
+## Desde Notion (recomendado)
+
+La base de Notion de consultores es la fuente central. En cada persona que
+apruebas:
+
+1. Completa **Correo**.
+2. Marca **Acceso plataforma = Pendiente** (esa marca es tu OK por persona).
+
+Luego, simular y dar de alta:
+
+```bash
+doppler run --config prd -- node packages/shared/scripts/alta-desde-notion.ts --produccion --simular
+doppler run --config prd -- node packages/shared/scripts/alta-desde-notion.ts --produccion
+```
+
+El script toma solo las filas `Pendiente` que no son «Registro de prueba» y
+escribe en cada una **Dado de alta** + **Fecha alta plataforma**, o **Error**,
+con el detalle en **Resultado alta plataforma**. Con `--simular` no escribe
+nada, ni en Supabase ni en Notion. Para reintentar una fila con error, corrige
+el dato y vuelve a marcarla `Pendiente`.
+
+Necesita en Doppler `NOTION_TOKEN` (una integración interna de Notion con
+acceso a la base) y `NOTION_CONSULTORES_DATA_SOURCE_ID` (el ID de la fuente de
+datos de la base). Ninguno va al repo.
+
+## Desde un CSV
+
 
 CSV con coma o punto y coma (sirve el que exporta Excel). **No va al repo**:
 tiene datos personales. Encabezado:
